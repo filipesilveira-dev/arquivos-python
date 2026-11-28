@@ -64,34 +64,15 @@ def listar():
 # Função que será chamada caso usuário deseje remover um produto
 def remover():
     global is_running
-    if len(estoque_de_produtos) == 0:
+    if len(estoque_acervo) == 0:
         print("Nenhum produto ainda foi cadastrado. Retorne ao menu para começar a adicionar.")
-        print('Deseja realizar outra consulta?')
-        print('\n1 - Sim | 2 - Não')
-        opcao = str(input("Digite sua opção:"))
-        if opcao not in ["1","2"]:
-            print("Digite um opção válida")
-        elif opcao == '2':
-            print("\nObrigado por utilizar o programa!")
-            print("\nFim do programa")
-            is_running = False
-        else:
-            return  # Retorna ao menu se escolher '1'
+        return perguntar_continuar()
     else:
         nome_item_deletar = str(input("\nDigite o nome do produto para remover: "))
         # Verifica se a chave (nome do produto) existe no dicionário
-        if nome_item_deletar not in estoque_de_produtos:
+        if nome_item_deletar not in estoque_acervo:
             print("Produto inexistente. Digite um produto existente.")
-            print('Deseja realizar outra consulta?')
-            print('\n1 - Sim | 2 - Não')
-            opcao=str(input("Digite sua opção:"))
-            if opcao not in ["1","2"]:
-                print("Digite um opção válida")
-            else:
-                if opcao == '2':
-                    print("\nObrigado por utilizar o programa!")
-                    print("\nFim do programa")
-                    is_running=False
+            return perguntar_continuar()
         else:
             print(f"Tem certeza que deseja excluir {nome_item_deletar}?")
             print('\n1 - Sim | 2 - Não')
@@ -100,30 +81,12 @@ def remover():
                 print("Digite um opção válida")
             elif opcao == '1':
                 # Deleta a chave e o seu respectivo valor do dicionário
-                del estoque_de_produtos[nome_item_deletar]
+                del estoque_acervo[nome_item_deletar]
                 print(f"Produto '{nome_item_deletar}' removido com sucesso!")
-                print('Deseja realizar outra consulta?')
-                print('\n1 - Sim | 2 - Não')
-                opcao=str(input("Digite sua opção:"))
-                if opcao not in ["1","2"]:
-                    print("Digite um opção válida")
-                else:
-                    if opcao == '2':
-                        print("\nObrigado por utilizar o programa!")
-                        print("\nFim do programa")
-                        is_running=False
+                return perguntar_continuar()
             else:
                 print("\nOperação cancelada")
-                print('Deseja realizar outra consulta?')
-                print('\n1 - Sim | 2 - Não')
-                opcao=str(input("Digite sua opção:"))
-                if opcao not in ["1","2"]:
-                    print("Digite um opção válida")
-                else:
-                    if opcao == '2':
-                        print("\nObrigado por utilizar o programa!")
-                        print("\nFim do programa")
-                        is_running=False
+                return perguntar_continuar()
 
 # Função que será chamada caso usuário deseje atualizar um produto
 def atualizar_quantidade():
