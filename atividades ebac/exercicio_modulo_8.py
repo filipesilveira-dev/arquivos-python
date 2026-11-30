@@ -20,7 +20,7 @@ def perguntar_continuar() -> bool:
 
         print("Opção inválida. Por favor, digite 1 ou 2.")
 
-# Funções de manipulação de livros
+# Funções de manipulação de livros do acervo
 def cadastrar():
     # Variáveis que recebem os inputs do usuário 
     nome_item = str(input("\nDigite o nome do livro: ").lower())
@@ -122,26 +122,29 @@ def registrar_emprestimo():
         for titulo, dado in estoque_acervo.items():
             if titulo == titulo_livro:
                 if quantidade_emprestada > dado["quantidade"]:
-                    print(f"Não há exemplares o suficiente de '{titulo}' disponíveis para empréstimo - Total de exemplar(es) disponível(eis): {dado["quantidade"]}")
+                    print(f"\nNão há exemplares o suficiente de '{titulo}' disponíveis para empréstimo - Total de exemplar(es) disponível(eis): {dado["quantidade"]}")
                     continue
                 else:
                     qtd=dado["quantidade"]
                     qtd_final=qtd-quantidade_emprestada
-                    historico_emprestimos.append(f"'{titulo_livro}' | quantidade emprestada: {qtd_final}")
+                    historico_emprestimos.append(f"'Título do livro: {titulo_livro}' | Quantidade emprestada: {qtd_final}")
                     estoque_acervo[titulo] = {
                         "autor":dado["autor"],
                         "quantidade": qtd_final,
                         }
-                    print("Quantidade de exemplares atualizada")
+                    print("\nQuantidade de exemplares atualizada!")
                     return perguntar_continuar()
 
-
-
 def exibir_historico_emprestimo():
-    pass
-
-
-    
+    if len(historico_emprestimos) == 0:
+            print("\nNenhum empréstimo foi realizado!")
+            return perguntar_continuar()
+    else:
+        for emprestimo in historico_emprestimos:
+            print("Empréstimos:")
+            print(f"\n{emprestimo}")
+        return perguntar_continuar()
+ 
 # Laço de repetição "while": executará o código no seu escopo ENQUANTO "is_running" for true
 while(is_running):
 
