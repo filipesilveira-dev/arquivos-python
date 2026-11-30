@@ -1,7 +1,5 @@
 # Inicialização da variável de controle do primeiro loop 
 is_running = True
-# Inicialização da variável de controle do segundo loop aninhado
-# is_continuing = True
 # Inicialização do dicionário que receberá os livros e suas informações
 estoque_acervo={}
 # Inicialização do array com o histórico de empréstimos
@@ -38,10 +36,9 @@ def cadastrar():
             "autor": autor_livro,
             "quantidade": quantidade_item,
         }
-        print(f"\nItem '{nome_item} | {autor_livro} | {quantidade_item} exemplar (es)' adicionado com sucesso!")
+        print(f"\nLivro '{nome_item} | {autor_livro} | {quantidade_item} exemplar(es)' adicionado com sucesso!")
         return perguntar_continuar()
 
-# Função que será chamada caso usuário deseje listar um produto
 def listar():
     if len(estoque_acervo) == 0:
         print("\nNão há livros cadastrados!")
@@ -58,14 +55,12 @@ def listar():
             # Variável que recebe o valor da chave "quantidade"
             quantidade = dados["quantidade"] 
             # Mostra em tela toda a lista de produtos
-            print(f"Título do livro: {livro} | Autor: {autor} | Quantidade disponível: {quantidade} exemplar (res)")
+            print(f"Título do livro: {livro} | Autor: {autor} | Quantidade disponível: {quantidade} exemplar(res)")
         return perguntar_continuar()
 
-# Função que será chamada caso usuário deseje remover um produto
 def remover():
-    global is_running
     if len(estoque_acervo) == 0:
-        print("Nenhum livro ainda foi cadastrado. Retorne ao menu para começar a cadastrar.")
+        print("\nNenhum livro ainda foi cadastrado. Retorne ao menu para começar a cadastrar.")
         return perguntar_continuar()
     else:
         nome_item_deletar = str(input("\nDigite o nome do livro para remover: "))
@@ -88,64 +83,59 @@ def remover():
                 print("\nOperação cancelada")
                 return perguntar_continuar()
 
-# Função que será chamada caso usuário deseje atualizar um produto
 def atualizar_quantidade():
-    global is_running
-    no_product = True
-    
-    if len(estoque_de_produtos) == 0:
-        print("Nenhum produto ainda foi cadastrado. Retorne ao menu para começar a adicionar.")
-        print('Deseja realizar outra consulta?')
-        print('\n1 - Sim | 2 - Não')
-        opcao = str(input("Digite sua opção:"))
-        if opcao not in ["1","2"]:
-            print("Digite um opção válida")
-        elif opcao == '2':
-            print("\nObrigado por utilizar o programa!")
-            print("\nFim do programa")
-            is_running = False
-        else:
-            return  # Retorna ao menu se escolher '1'
-            
-    else:
-        while(no_product):
-            nome_item_atualizar = str(input("\nDigite o nome do produto que será atualizado: ").lower())
-            if nome_item_atualizar not in estoque_de_produtos:
-                print("\nNão existe o produto no estoque! Digite um nome válido")
-                print('Deseja realizar outra consulta?')
-                print('\n1 - Sim | 2 - Não')
-                opcao = str(input("Digite sua opção:"))
-                if opcao not in ["1","2"]:
-                    print("Digite um opção válida")
-                else:
-                    if opcao == '2':
-                        print("\nObrigado por utilizar o programa!")
-                        print("\nFim do programa")
-                        is_running = False
-                    elif opcao == '1':
-                        return  # <-- ISSO DIZ AO PYTHON: Pare a função aqui e volte para o menu!
-            else:
-                no_product = False
-                continue # Sai do loop while e avança para a atualização de quantidade abaixo
+  if len(estoque_acervo) == 0:
+    print("\nNenhum livro ainda foi cadastrado. Retorne ao menu para começar a cadastrar.")
+    return perguntar_continuar()
 
-        # O código abaixo só será executado se o produto existir (pois se não existisse, o return acima teria parado a função)
-        quantidade_item_atualizada = int(input("\nDigite a quantidade do produto: "))
-        # Acessa a chave (nome), a chave (quantidade) e atribui o valor atualizado
-        estoque_de_produtos[nome_item_atualizar]["quantidade"] = quantidade_item_atualizada
-        print(f"\nA quantidade de {nome_item_atualizar} foi atualizada para {quantidade_item_atualizada}")
-        print('Deseja realizar outra consulta?')
-        print('\n1 - Sim | 2 - Não')
-        opcao = str(input("Digite sua opção:"))
-        if opcao not in ["1","2"]:
-            print("Digite um opção válida")
-        else:
-            if opcao == '2':
-                print("\nObrigado por utilizar o programa!")
-                print("\nFim do programa")
-                is_running = False
+  nome_item_atualizar = input("\nDigite o nome do livro que será atualizado: ").lower()
+
+  if nome_item_atualizar not in estoque_acervo:
+    print("\nNão existe o livro no estoque! Digite um nome válido")
+    return perguntar_continuar()
+
+  # Se chegou aqui, o livro existe no estoque
+  quantidade_item_atualizada = int(input("\nDigite a quantidade de livros atualizada: "))
+  estoque_acervo[nome_item_atualizar][
+      "quantidade"
+  ] = quantidade_item_atualizada
+
+  print(f"\nA quantidade de '{nome_item_atualizar}' foi atualizada para"f" '{quantidade_item_atualizada}'")
+  return perguntar_continuar()
 
 def registrar_emprestimo():
-    pass
+    # Caso não haja livros no acervo, mensagem de erro será mostrada
+    if len(estoque_acervo) == 0:
+        print("\nNenhum livro ainda foi cadastrado. Retorne ao menu para começar a cadastrar.")
+        return perguntar_continuar()
+
+    while(True):
+        titulo_livro=str(input("\nDigite o título do livro: "))
+
+        # Verifica se o livro existe no estoque antes de verificar a quantidade disponível
+        if titulo_livro not in estoque_acervo:
+            print(f"\nNão foi encontrado nenhum registro de livro com o título '{titulo_livro}'. Retorne ao menu para cadastrar.")
+            continue
+
+        quantidade_emprestada=int(input("\nDigite a quantidade emprestada do livro: "))
+
+        for titulo, dado in estoque_acervo.items():
+            if titulo == titulo_livro:
+                if quantidade_emprestada > dado["quantidade"]:
+                    print(f"Não há exemplares o suficiente de '{titulo}' disponíveis para empréstimo - Total de exemplar(es) disponível(eis): {dado["quantidade"]}")
+                    continue
+                else:
+                    qtd=dado["quantidade"]
+                    qtd_final=qtd-quantidade_emprestada
+                    historico_emprestimos.append(f"'{titulo_livro}' | quantidade emprestada: {qtd_final}")
+                    estoque_acervo[titulo] = {
+                        "autor":dado["autor"],
+                        "quantidade": qtd_final,
+                        }
+                    print("Quantidade de exemplares atualizada")
+                    return perguntar_continuar()
+
+
 
 def exibir_historico_emprestimo():
     pass
@@ -179,13 +169,13 @@ while(is_running):
     elif opcao == '2':
         is_running=listar()
     elif opcao =='3':
-        remover()
+        is_running=remover()
     elif opcao == '4':
-        atualizar_quantidade()
+        is_running=atualizar_quantidade()
     elif opcao == '5':
-        atualizar_quantidade()
+        is_running=registrar_emprestimo()
     elif opcao == '6':
-        atualizar_quantidade()
+        is_running=exibir_historico_emprestimo()
     elif opcao == '7':
         print("\nObrigado por utilizar o programa!")
         print("\nFim do programa")
