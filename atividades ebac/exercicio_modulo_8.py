@@ -65,13 +65,13 @@ def listar():
 def remover():
     global is_running
     if len(estoque_acervo) == 0:
-        print("Nenhum produto ainda foi cadastrado. Retorne ao menu para começar a adicionar.")
+        print("Nenhum livro ainda foi cadastrado. Retorne ao menu para começar a cadastrar.")
         return perguntar_continuar()
     else:
         nome_item_deletar = str(input("\nDigite o nome do produto para remover: "))
         # Verifica se a chave (nome do produto) existe no dicionário
         if nome_item_deletar not in estoque_acervo:
-            print("Produto inexistente. Digite um produto existente.")
+            print("O livro não existe. Digite um livro existente.")
             return perguntar_continuar()
         else:
             print(f"Tem certeza que deseja excluir {nome_item_deletar}?")
@@ -82,7 +82,7 @@ def remover():
             elif opcao == '1':
                 # Deleta a chave e o seu respectivo valor do dicionário
                 del estoque_acervo[nome_item_deletar]
-                print(f"Produto '{nome_item_deletar}' removido com sucesso!")
+                print(f"Livro '{nome_item_deletar}' removido com sucesso!")
                 return perguntar_continuar()
             else:
                 print("\nOperação cancelada")
