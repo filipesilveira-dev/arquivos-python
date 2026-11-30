@@ -68,13 +68,13 @@ def remover():
         print("Nenhum livro ainda foi cadastrado. Retorne ao menu para começar a cadastrar.")
         return perguntar_continuar()
     else:
-        nome_item_deletar = str(input("\nDigite o nome do produto para remover: "))
+        nome_item_deletar = str(input("\nDigite o nome do livro para remover: "))
         # Verifica se a chave (nome do produto) existe no dicionário
         if nome_item_deletar not in estoque_acervo:
             print("O livro não existe. Digite um livro existente.")
             return perguntar_continuar()
         else:
-            print(f"Tem certeza que deseja excluir {nome_item_deletar}?")
+            print(f"Tem certeza que deseja excluir '{nome_item_deletar}'?")
             print('\n1 - Sim | 2 - Não')
             opcao=str(input("\nDigite sua opção:"))
             if opcao not in ["1","2"]:
