@@ -53,11 +53,24 @@ def put_livros(id_livro : int, nome_livro: str, autor_livro: str, ano_livro: int
     if not meu_livro:
         # Caso o livro com "id" passado não seja localizado, uma mensagem de erro será retornada. O status code 404 indica justamente que o servidor de API não encontrou o que foi passado na URL
         raise HTTPException(status_code=404, detail="Esse livro não foi encontrado!")
+    # Caso exista o livro em questão, a chave dentro do livro em questão recebe o novo valor passado como argumento. Lembrando que a variável "meu_livro" está recebendo o livro do "id passado como argumento"
     else:
         if nome_livro:
-            meus_livros["nome_livro"] = nome_livro
+            meu_livro["nome_livro"] = nome_livro
         if autor_livro:
-            meus_livros["autor_livro"] = autor_livro
+            meu_livro["autor_livro"] = autor_livro
         if ano_livro:
-            meus_livros["ano_livro"] = ano_livro
+            meu_livro["ano_livro"] = ano_livro
+        # Retorna uma mensagem indicando que deu certo atualizar
         return {"message": "As informações do seu livro foram atualizadas com sucesso"}
+
+#### Método DELETE ####
+
+@app.delete("/deletar/{id_livro}")
+def delete_livros(id_livro: int):
+    if id_livro not in meus_livros:
+        raise HTTPException(status_code=404, detail="Esse livro não foi encontrado!")
+    else:
+        del meus_livros[id_livro]
+
+        return {"message": "Seu livro foi deletado com sucesso!"}
