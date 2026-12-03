@@ -28,6 +28,8 @@ def get_livros():
     else:
         return {"livros": meus_livros}
 
+# Obs: a associação entre o método e a função é feita por meio de um "decorator": por debaixo dos panos o FastAPI entende que que a função logo abaixo da rota é a função que deve ser associada à rota que, neste caso, é a rota do método GET
+
 #### Método POST ####
 
 # Criação da rota para adicionar informações
@@ -42,6 +44,7 @@ def post_livros(id_livro : int, nome_livro: str, autor_livro: str, ano_livro: in
     else:
         # Aqui os argumentos passados são utilizados para inserir os dados do livro
         meus_livros[id_livro]={"nome_livro": nome_livro, "autor_livro": autor_livro, "ano_livro": ano_livro}
+        return {"message":"O livro foi criado com sucesso!"}
 
 #### Método PUT ####
 
