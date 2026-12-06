@@ -8,12 +8,20 @@
 
 # O "HTTPException" será utilzado para tratamento de erros
 from fastapi import FastAPI, HTTPException
+# Utilizado para estruturar informações
+from Pydantic import BaseModel
+from Typing import Optional
 
 # A variável "app" recebe o FastAPI
 app=FastAPI()
 
 # Estrutura de dicionário utilizada para representar onde os dados serão armazenados. Em situação real, isso é feito pelo Banco de Dados
 meus_livros={}
+
+class Livro(BaseModel):
+    nome_livro : str
+    autor_livro : str
+    ano_livro : int
 
 ##### Método GET #####
 
@@ -35,7 +43,7 @@ def get_livros():
 # Criação da rota para adicionar informações
 @app.post("/adiciona")
 # Função associada ao método POST. Nela são passados os pâmetros esperados de uma entidade "livro"
-def post_livros(id_livro : int, nome_livro: str, autor_livro: str, ano_livro: int):
+def post_livros(id_livro : int, livro: Livro):
     # Caso já exista um livro com esse "id", será retornado um erro
     if id_livro in meus_livros:
         # O "status code 400" indica que houve um erro da parte de quem enviou. Nesse caso, o cliente solicitou adicionar um livro que já existe
@@ -43,7 +51,8 @@ def post_livros(id_livro : int, nome_livro: str, autor_livro: str, ano_livro: in
     # Caso não exista, então o livro deve ser adicionado no banco de dados (aqui representado pela estrutura de dicionário "meus_livros"). No caso, seu "id_livro" será utilizado como chave para adicionar os demais dados
     else:
         # Aqui os argumentos passados são utilizados para inserir os dados do livro
-        meus_livros[id_livro]={"nome_livro": nome_livro, "autor_livro": autor_livro, "ano_livro": ano_livro}
+        # O "dict()" pega todas as informações presentes em "livro"
+        meus_livros[id_livro]=livro.dict()
         return {"message":"O livro foi criado com sucesso!"}
 
 #### Método PUT ####
@@ -51,19 +60,14 @@ def post_livros(id_livro : int, nome_livro: str, autor_livro: str, ano_livro: in
 # Diferentemente dos métodos anteriores, para atualizar um livro específico no banco de dados, é necessário identificar esse livro de maneira única. Dessa forma, seu número de "id" é geralmente utilizado. Perceba que ele está sendo passado na rota por meio de um parâmetro de rota
 @app.put("/atualiza/{id_livro}")
 # Semelhante ao método POST, também serão passados como argumento os dados sobre o livro que será atualizado
-def put_livros(id_livro : int, nome_livro: str, autor_livro: str, ano_livro: int):
+def put_livros(id_livro : int, livro: Livro):
     meu_livro=meus_livros.get(id_livro)
     if not meu_livro:
         # Caso o livro com "id" passado não seja localizado, uma mensagem de erro será retornada. O status code 404 indica justamente que o servidor de API não encontrou o que foi passado na URL
         raise HTTPException(status_code=404, detail="Esse livro não foi encontrado!")
     # Caso exista o livro em questão, a chave dentro do livro em questão recebe o novo valor passado como argumento. Lembrando que a variável "meu_livro" está recebendo o livro do "id passado como argumento"
     else:
-        if nome_livro:
-            meu_livro["nome_livro"] = nome_livro
-        if autor_livro:
-            meu_livro["autor_livro"] = autor_livro
-        if ano_livro:
-            meu_livro["ano_livro"] = ano_livro
+        meu_livro[id_livro]=livro.dict()
         # Retorna uma mensagem indicando que deu certo atualizar
         return {"message": "As informações do seu livro foram atualizadas com sucesso"}
 
