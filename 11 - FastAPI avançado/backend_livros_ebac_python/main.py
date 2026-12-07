@@ -9,8 +9,8 @@
 # O "HTTPException" será utilzado para tratamento de erros
 from fastapi import FastAPI, HTTPException
 # Utilizado para estruturar informações
-from Pydantic import BaseModel
-from Typing import Optional
+from pydantic import BaseModel
+from typing import Optional
 
 # A variável "app" recebe o FastAPI
 app=FastAPI()
@@ -61,13 +61,14 @@ def post_livros(id_livro : int, livro: Livro):
 @app.put("/atualiza/{id_livro}")
 # Semelhante ao método POST, também serão passados como argumento os dados sobre o livro que será atualizado
 def put_livros(id_livro : int, livro: Livro):
-    meu_livro=meus_livros.get(id_livro)
-    if not meu_livro:
+    # meu_livro=meus_livros.get(id_livro) -> meu_livro={"titulo": "Livro antigo", "autor": "Autor antigo"}
+    if id_livro not in meus_livros:
         # Caso o livro com "id" passado não seja localizado, uma mensagem de erro será retornada. O status code 404 indica justamente que o servidor de API não encontrou o que foi passado na URL
         raise HTTPException(status_code=404, detail="Esse livro não foi encontrado!")
     # Caso exista o livro em questão, a chave dentro do livro em questão recebe o novo valor passado como argumento. Lembrando que a variável "meu_livro" está recebendo o livro do "id passado como argumento"
     else:
-        meu_livro[id_livro]=livro.dict()
+        # Dentro do dicionário será selecionado o dicionário com "id_livro" passado como argumento. Este livro deste "id_livro" passado como argumento receberá (será atualizado) com as infromações do "livro:Livro" passado como argumento (no caso, aquilo que foi passado como JSON no body). O ".dict()" converte o objeto Pydantic "livro" em um dicionário Python comum, permitindo armazená-lo/sobrescrevê-lo em "meus_livros[id_livro]" com os novos valores do corpo da requisição
+        meus_livros[id_livro]=livro.dict()
         # Retorna uma mensagem indicando que deu certo atualizar
         return {"message": "As informações do seu livro foram atualizadas com sucesso"}
 
