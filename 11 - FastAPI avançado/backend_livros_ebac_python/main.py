@@ -9,31 +9,64 @@
 # O "HTTPException" será utilzado para tratamento de erros
 # from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+# O módulo os faz a ponte entre o seu código e o sistema operacional. Em APIs, o uso mais comum é ler variáveis de ambiente, ou seja, configurações que não devem ficar "hardcoded" no código.
+import os
+
+# O módulo secrets gera números e textos aleatórios criptograficamente seguros. É a escolha certa sempre que a aleatoriedade tem a ver com segurança.
+import secrets
+from typing import Optional
+
+# Esse import vem do sistema de type hints (anotações de tipo). Ele indica que um valor pode ser de um tipo ou None.
+from fastapi import Depends, FastAPI, HTTPException
+
+# Ajudam a configurar as autenticações básicas
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 # Utilizado para estruturar informações
 from pydantic import BaseModel
 
 # A variável "app" recebe o FastAPI
-app = FastAPI()
+app = FastAPI(
+    title="API de livros",
+    description="API para gerenciar catálogo de livros",
+    version="1.0.0",
+    contact={
+        "name": "Filipe P. Silveira",
+        "email": "filipesilveira.dev@gmail.com"
+    }
+)
 
-# Estrutura de dicionário utilizada para representar onde os dados serão armazenados. Em situação real, isso é feito pelo Banco de Dados
-meus_livros = {}
+# Variáveis hardcoded representando as credenciais de acesso (em sistemas reais não fica assim)
+MEU_USUARIO="admin"
+MINHA_SENHA="admin"
 
+security=HTTPBasic()
+basic_auth = Depends(security)
 
+# Estrutura de dicionário utilizada para representar onde os dados serão armazenados. Em situação real, isso é feito pelo Banco de Dados. A tipagem com "dict[int]" indica que é esperado que meus livros seja um dicionário de dicionários, onde cada dicionário possui como chave um número inteiro (aqui sendo o "id_livro") e seu valor é o que está definido em "Livro"
+meus_livros: dict[int, Livro] = {}
+
+# Tipagem do objeto "Livro"
 class Livro(BaseModel):
     nome_livro: str
     autor_livro: str
     ano_livro: int
 
+##### AUTENTICAÇÃO #####
+
+def autenticar_meu_usuario(credentials: HTTPBasicCredentials = Depends(security)):
+    is_username_correct = secrets.compare_digest(credentials.username, MEU_USUARIO)
+    is_password_correct = secrets.compare_digest(credentials.username, MINHA_SENHA)
+    if not (is_username_correct and is_password_correct):
+        raise HTTPException(status_code=401, details="Usuário ou senha incorretos",
+        headers={"WWW-Autenticate": "Basic"})
 
 ##### Método GET #####
 
-
 # Criação da rota para a busca de informações
 @app.get("/livros")
-# Função associada ao método GET
-def get_livros():
+# Função associada ao método GET: o argumento chamado na função GET chama a função que autentica o usuário
+def get_livros(credentials: HTTPBasicCredentials=Depends(autenticar_meu_usuario)):
     # Caso não exista "meus_livros", retorna a esturutra {chave:valor} tratando o erro
     if not meus_livros:
         return {"message": "Não existe nenhum livro"}
@@ -50,7 +83,7 @@ def get_livros():
 # Criação da rota para adicionar informações
 @app.post("/adiciona")
 # Função associada ao método POST. Nela são passados os pâmetros esperados de uma entidade "livro"
-def post_livros(id_livro: int, livro: Livro):
+def post_livros(id_livro: int, livro: Livro,credentials: HTTPBasicCredentials=Depends(autenticar_meu_usuario)):
     # Caso já exista um livro com esse "id", será retornado um erro
     if id_livro in meus_livros:
         # O "status code 400" indica que houve um erro da parte de quem enviou. Nesse caso, o cliente solicitou adicionar um livro que já existe
@@ -69,7 +102,7 @@ def post_livros(id_livro: int, livro: Livro):
 # Diferentemente dos métodos anteriores, para atualizar um livro específico no banco de dados, é necessário identificar esse livro de maneira única. Dessa forma, seu número de "id" é geralmente utilizado. Perceba que ele está sendo passado na rota por meio de um parâmetro de rota
 @app.put("/atualiza/{id_livro}")
 # Semelhante ao método POST, também serão passados como argumento os dados sobre o livro que será atualizado
-def put_livros(id_livro: int, livro: Livro):
+def put_livros(id_livro: int, livro: Livro, credentials: HTTPBasicCredentials=Depends(autenticar_meu_usuario)):
     # meu_livro=meus_livros.get(id_livro) -> meu_livro={"titulo": "Livro antigo", "autor": "Autor antigo"}
     if id_livro not in meus_livros:
         # Caso o livro com "id" passado não seja localizado, uma mensagem de erro será retornada. O status code 404 indica justamente que o servidor de API não encontrou o que foi passado na URL
@@ -86,7 +119,7 @@ def put_livros(id_livro: int, livro: Livro):
 
 
 @app.delete("/deletar/{id_livro}")
-def delete_livros(id_livro: int):
+def delete_livros(id_livro: int, credentials: HTTPBasicCredentials=Depends(autenticar_meu_usuario)):
     if id_livro not in meus_livros:
         raise HTTPException(status_code=404, detail="Esse livro não foi encontrado!")
     else:

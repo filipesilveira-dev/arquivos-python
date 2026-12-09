@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-
+# Tipagem do objeto "Task": define os atributos esperados do objeto "Task" e seus tipos
 class Task(BaseModel):
     name_task: str
     description_task: str
@@ -13,7 +13,7 @@ class Task(BaseModel):
     status_task: bool = False
 
 
-# Tipagem da lista indicando que armazenará objetos "Task"
+# Tipagem da lista indicando que armazenará objetos "Task": quando for feito um "for", por exemplo, graças ao "list[Task]", a IDE saberá de que os atributos esperados de cada item da lista serão os descritos em "class Task(BaseModel)"
 tasks: list[Task] = []
 
 
