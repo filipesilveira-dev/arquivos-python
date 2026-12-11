@@ -74,11 +74,7 @@ def autenticar_meu_usuario(credentials: HTTPBasicCredentials = basic_auth):
 @app.get("/livros")
 # Função associada ao método GET: o argumento chamado na função GET chama a função que autentica o usuário
 # Parâmetros da função GET: a função recebe os argumentos "page", "limit" e "credentials", todos tipados respectivamente como "int", "int" e "HTTPBasicCredentials". Cada argumento possui um valor padrão inicial: o "page" é o inteiro 1, iniciando na primeira página, o "limit" é o inteiro 10, indicando que os 10 primeiros elementos serão mostrados e o "credentials" usa a injeção de dependência do FastAPI "Depends()" para rodar a função "autenticar_meu_usuario" antes de entrar no corpo da rota, bloqueando o acesso caso o usuário ou senha estejam errados.
-def get_livros(
-    page: int = 1,
-    limit: int = 10,
-    credentials: HTTPBasicCredentials = Depends(autenticar_meu_usuario),
-):
+def get_livros( page: int = 1, limit: int = 10, credentials: HTTPBasicCredentials = Depends(autenticar_meu_usuario),):
     # Verifica se o valor de "page" ou "limit" é menor que "1", pois não existe "página 0" ou com o "limite de zero por página". Um erro é levantado caso pelo menos um dos dois casos seja verdade
     if page < 1 or limit < 1:
         raise HTTPException(
@@ -123,11 +119,7 @@ def get_livros(
 # Criação da rota para adicionar informações
 @app.post("/adiciona")
 # Função associada ao método POST. Nela são passados os pâmetros esperados de uma entidade "livro"
-def post_livros(
-    id_livro: int,
-    livro: Livro,
-    credentials: HTTPBasicCredentials = Depends(autenticar_meu_usuario),
-):
+def post_livros(id_livro: int, livro: Livro, credentials: HTTPBasicCredentials = Depends(autenticar_meu_usuario),):
     # Caso já exista um livro com esse "id", será retornado um erro
     if id_livro in meus_livros:
         # O "status code 400" indica que houve um erro da parte de quem enviou. Nesse caso, o cliente solicitou adicionar um livro que já existe
@@ -146,11 +138,7 @@ def post_livros(
 # Diferentemente dos métodos anteriores, para atualizar um livro específico no banco de dados, é necessário identificar esse livro de maneira única. Dessa forma, seu número de "id" é geralmente utilizado. Perceba que ele está sendo passado na rota por meio de um parâmetro de rota
 @app.put("/atualiza/{id_livro}")
 # Semelhante ao método POST, também serão passados como argumento os dados sobre o livro que será atualizado
-def put_livros(
-    id_livro: int,
-    livro: Livro,
-    credentials: HTTPBasicCredentials = Depends(autenticar_meu_usuario),
-):
+def put_livros(id_livro: int, livro: Livro, credentials: HTTPBasicCredentials = Depends(autenticar_meu_usuario),):
     # meu_livro=meus_livros.get(id_livro) -> meu_livro={"titulo": "Livro antigo", "autor": "Autor antigo"}
     if id_livro not in meus_livros:
         # Caso o livro com "id" passado não seja localizado, uma mensagem de erro será retornada. O status code 404 indica justamente que o servidor de API não encontrou o que foi passado na URL
