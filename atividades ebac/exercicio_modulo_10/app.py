@@ -42,6 +42,8 @@ def autenticar_usuario(credentials: HTTPBasicCredentials = basic_auth):
             headers={"WWW-Authenticate": "Basic"},
         )
 
+##### ROTAS #####
+
 # Criação da rota para adicionar tarefas
 @app.post("/tarefas")
 # Recebe "Task" e "credentials" como parâmetro. O "credentials" usa a injeção de dependência do FastAPI "Depends()" para rodar a função "autenticar_meu_usuario" antes de entrar no corpo da rota, bloqueando o acesso caso o usuário ou senha estejam errados. Resumindo: só adiciona tarefa quem é autenticado.
