@@ -14,55 +14,55 @@ class Tarefa(BaseModel):
 
 
 # Tipagem da lista indicando que armazenará objetos "Task": quando for feito um "for", por exemplo, graças ao "list[Task]", a IDE saberá de que os atributos esperados de cada item da lista serão os descritos em "class Task(BaseModel)"
-tasks: list[Tarefa] = []
+tarefas: list[Tarefa] = []
 
 
 # Criação da rota para adicionar tarefas
-@app.post("/tasks")
+@app.post("/tarefas")
 # Recebe "Task" como parâmetro
-def post_task(task: Tarefa):
+def post_task(tarefa: Tarefa):
 
-    for item in tasks:
-        if item.nome == task.nome:
+    for item in tarefas:
+        if item.nome == tarefa.nome:
             raise HTTPException(
                 status_code=400, detail="Você já adicionou essa tarefa!"
             )
     # Adiciona o objeto "tarefa" à lista "tasks"
-    tasks.append(task)
+    tarefas.append(tarefa)
     return {"message": "A tarefa foi adicionada com sucesso!"}
 
 
 # Criação da rota para listar tarefas
-@app.get("/tasks")
+@app.get("/tarefas")
 def get_tasks():
-    if not tasks:
+    if not tarefas:
         return {"message": "Não existe nenhuma tarefa cadastrada"}
     else:
-        return {"tasks": tasks}
+        return {"tarefas": tarefas}
 
 
 # Criação da rota para atualizar tarefa
-@app.put("/tasks/{nome}")
+@app.put("/tarefas/{nome}")
 def put_task(nome: str):
-    for task in tasks:
+    for tarefa in tarefas:
         # Localiza a tarefa pelo campo "name_task"
-        if task.nome == nome:
-            if task.concluida:
+        if tarefa.nome == nome:
+            if tarefa.concluida:
                 return {"message": "Esta tarefa já foi concluída"}
             else:
-                task.concluida = True
+                tarefa.concluida = True
                 return {"message": "Tarefa atualizada com sucesso"}
 
     raise HTTPException(status_code=404, detail="Essa tarefa não foi encontrada!")
 
 
 # Criação da rota para deletar tarefa
-@app.delete("/tasks/{nome}")
+@app.delete("/tarefas/{nome}")
 def delete_task(nome: str):
-    for task in tasks:
+    for tarefa in tarefas:
         # Localiza a tarefa pelo campo "name_task"
-        if task.nome == nome:
-            tasks.remove(task)
+        if tarefa.nome == nome:
+            tarefas.remove(tarefa)
             return {"message": "Sua tarefa foi deletada com sucesso!"}
 
     raise HTTPException(status_code=404, detail="Essa tarefa não foi encontrada!")
