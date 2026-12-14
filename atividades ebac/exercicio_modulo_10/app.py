@@ -17,10 +17,6 @@ class Tarefa(BaseModel):
     # Caso não seja adicionado um "status_task", será adicionado um com o valor padrão "False"
     concluida: bool = False
 
-# Variáveis hardcoded representando as credenciais de acesso (em sistemas reais não fica assim)
-MEU_USUARIO = "admin"
-MINHA_SENHA = "admin"
-
 # Configura a injeção de dependência de autenticação básica HTTP: exige que o cliente envie usuário e senha antes de executar a função da rota
 basic_auth = Depends(HTTPBasic())
 
@@ -131,3 +127,8 @@ def delete_task(nome: str, credentials: HTTPBasicCredentials = Depends(autentica
             return {"message": "Sua tarefa foi deletada com sucesso!"}
 
     raise HTTPException(status_code=404, detail="Essa tarefa não foi encontrada!")
+
+
+# FEEDBACK
+
+# Como sugestão de melhoria, recomendo padronizar o retorno da listagem quando não houver tarefas cadastradas e utilizar variáveis de ambiente para armazenar as credenciais de autenticação. Essa dica não afeta a sua nota e tem como objetivo realizar melhorias ao seu projeto, seguindo as boas práticas!
