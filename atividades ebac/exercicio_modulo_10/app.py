@@ -1,7 +1,10 @@
 import os
 import secrets
+
+# Classe usada para montar o caminho até o ".env.local"
 from pathlib import Path
 
+# Função que lê um arquivo de texto com linhas "CHAVE=valor" e coloca esses valores nas variáveis de ambiente do processo
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 
@@ -11,15 +14,20 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 # Tipagem do código
 from pydantic import BaseModel
 
-# Carrega o .env.local que está na mesma pasta do app.py
+##### Lê usuário e senha e impedade o servidor de subir caso não existam #####
+
+# Carrega o .env.local que está na mesma pasta do app.py: "__file__" é o caminho do arquivo atual, "Path(__file__).parent" é a pasta onde o app.py está, "/.env.local" junta esse caminho com o nome do arquivo (o Path sobrescreve o operador / para montar caminhos) e "load_dotenv(...)" abre esse arquivo e lê cada linha "CHAVE=valor" e registra no ambiente do processo
 load_dotenv(Path(__file__).parent / ".env.local")
 
+# Lê as variáveis de ambiente e atribui às respectivas variáveis (caso não exista, o valor é "None")
 MEU_USUARIO = os.getenv("MEU_USUARIO")
 MINHA_SENHA = os.getenv("MINHA_SENHA")
 
-# Falha na inicialização se alguma variável estiver faltando
+# Validação: falha na inicialização se alguma variável estiver faltando
 if not MEU_USUARIO or not MINHA_SENHA:
     raise RuntimeError("Defina MEU_USUARIO e MINHA_SENHA no arquivo .env.local")
+
+##### ##### #####
 
 app = FastAPI()
 
